@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mama Mboga Digital – Find Local Vendors Near You</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-inner">
+        <a href="index.html" class="logo">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8 2 5 6 5 10c0 5.5 7 12 7 12s7-6.5 7-12c0-4-3-8-7-8z"
+              />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+          </div>
+          <span class="logo-name">Mama Mboga <span>Digital</span></span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#map-section">Map</a></li>
+          <li><a href="#categories">Categories</a></li>
+          <li><a href="pages/vendors.html">Browse All</a></li>
+          <li><a href="#about">How It Works</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a href="pages/login.html" class="btn btn-secondary btn-sm"
+            >Sign In</a
+          >
+          <a href="pages/signup.html" class="btn btn-primary btn-sm"
+            >Get Started</a
+          >
+          <button class="hamburger" id="hamburger" aria-label="Menu">
+            <svg viewBox="0 0 24 24">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero hero-fullscreen">
+      <!-- Background Slideshow -->
+      <!-- Photos on Unsplash: Hardware by Ryno Marais (7j7g8XmtjSo), Fruit vendor by Evan Krause (p_owhk1VIl0), Electrician by Jimmy Nilsson Masth (CskQi7DDUuY) -->
+      <div class="hero-bg-slideshow" aria-hidden="true">
+        <div class="hero-slide hero-slide--active" style="background-image: url('https://images.unsplash.com/photo-1683115099191-51e617fc5ff1?w=1600&q=80&auto=format&fit=crop&crop=center');"></div>
+        <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1600&q=80&auto=format&fit=crop&crop=center');"></div>
+        <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=1600&q=80&auto=format&fit=crop&crop=center');"></div>
+        <div class="hero-bg-overlay"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-content">
+          <span class="hero-label">Serving Nairobi Estates</span>
+          <h1 class="hero-title">
+            Your neighbourhood,<br /><em>within reach.</em>
+          </h1>
+          <p class="hero-body">
+            Find the mama mboga around the corner, the fundi down the road, or the
+            electrician available now — all on one live map.
+          </p>
+          <div class="hero-search">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search vendors, products, or estates…"
+              class="search-input search-input--dark"
+            />
+            <button class="btn btn-primary btn-lg" onclick="locateUser()">
+              Near Me
+            </button>
+          </div>
+          <div class="hero-stats hero-stats--light">
+            <div class="stat">
+              <span class="stat-num" id="totalVendors">0</span>
+              <span class="stat-label">Vendors listed</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="openNow">0</span>
+              <span class="stat-label">Open right now</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">47</span>
+              <span class="stat-label">Estates covered</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide Indicators -->
+        <div class="hero-slide-indicators" aria-label="Slideshow navigation">
+          <button class="slide-dot slide-dot--active" data-slide="0" aria-label="Hardware slide"></button>
+          <button class="slide-dot" data-slide="1" aria-label="Fruit vendor slide"></button>
+          <button class="slide-dot" data-slide="2" aria-label="Electrician slide"></button>
+        </div>
+
+        <!-- Category Badge -->
+        <div class="hero-category-badge" id="heroCategoryBadge">
+          <span class="category-badge-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </span>
+          <span id="heroCategoryText">Hardware &amp; Tools</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORY CHIPS -->
+    <section class="categories" id="categories">
+      <div class="categories-inner">
+        <span class="categories-label">Filter</span>
+        <button
+          class="cat-chip active"
+          data-cat="all"
+          onclick="filterVendors('all')"
+        >
+          All
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="mama_mboga"
+          onclick="filterVendors('mama_mboga')"
+        >
+          Vegetables
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="kinyozi"
+          onclick="filterVendors('kinyozi')"
+        >
+          Barbershop
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="fundi"
+          onclick="filterVendors('fundi')"
+        >
+          Fundi
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="electrician"
+          onclick="filterVendors('electrician')"
+        >
+          Electrician
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="mkokoteni"
+          onclick="filterVendors('mkokoteni')"
+        >
+          Mobile Vendor
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="hardware"
+          onclick="filterVendors('hardware')"
+        >
+          Hardware
+        </button>
+        <button
+          class="cat-chip"
+          data-cat="chemist"
+          onclick="filterVendors('chemist')"
+        >
+          Pharmacy
+        </button>
+      </div>
+    </section>
+
+    <!-- MAP SECTION -->
+    <section class="map-section" id="map-section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">Live Map</div>
+          <h2 class="section-title" style="margin-bottom: 0">
+            Vendors Near You
+          </h2>
+        </div>
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          Updated live
+        </div>
+      </div>
+      <div class="map-layout">
+        <div id="mainMap" class="main-map"></div>
+        <div class="vendor-sidebar" id="vendorSidebar">
+          <div class="sidebar-header">
+            <span class="sidebar-title-text">Nearby</span>
+          </div>
+          <div class="vendor-list" id="vendorList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED VENDORS -->
+    <section class="featured-section" id="featured">
+      <div class="featured-header">
+        <div class="eyebrow">Top Rated</div>
+        <h2 class="section-title">Highly rated in your area</h2>
+        <p class="section-sub">
+          Community-verified vendors trusted by your neighbours.
+        </p>
+      </div>
+      <div class="vendor-cards" id="featuredCards"></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="about">
+      <div class="how-it-works-inner">
+        <div class="eyebrow">How It Works</div>
+        <h2 class="section-title">Simple from the start.</h2>
+        <p class="section-sub">
+          Four steps between you and the local vendor you need.
+        </p>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-icon-wrap">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <h3>Share your location</h3>
+            <p>
+              Allow location access or type your estate name to see vendors in
+              your area on the live map.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-icon-wrap">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <h3>See who is open</h3>
+            <p>
+              Every vendor has a real-time open status so you never walk to a
+              closed stall.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-icon-wrap">
+              <svg viewBox="0 0 24 24">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                />
+              </svg>
+            </div>
+            <h3>Read reviews</h3>
+            <p>
+              Community ratings from your neighbours — honest, local, and
+              trustworthy.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-icon-wrap">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.42 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6 6l.93-.93a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                />
+              </svg>
+            </div>
+            <h3>Connect directly</h3>
+            <p>
+              Call, WhatsApp, or walk over. Vendors show their exact address and
+              working hours.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENDOR CTA -->
+    <section class="vendor-cta">
+      <div class="cta-inner">
+        <div class="cta-text">
+          <div class="eyebrow">For Vendors</div>
+          <h2>List your business.<br />Get found for free.</h2>
+          <p>
+            Register your stall, set your open hours, and get discovered by
+            hundreds of customers in your estate — at no cost.
+          </p>
+          <a href="pages/signup.html?role=vendor" class="btn btn-white btn-lg"
+            >Register Your Business</a
+          >
+        </div>
+        <div class="cta-visual">
+          <div class="cta-feature-card">
+            <h4>Free listing</h4>
+            <p>No subscription or setup fees. Always free for vendors.</p>
+          </div>
+          <div class="cta-feature-card">
+            <h4>Live status</h4>
+            <p>Toggle open or closed from any device, instantly.</p>
+          </div>
+          <div class="cta-feature-card">
+            <h4>Reviews</h4>
+            <p>Build trust with community ratings from real customers.</p>
+          </div>
+          <div class="cta-feature-card">
+            <h4>Direct contact</h4>
+            <p>Customers call or WhatsApp you directly — no middleman.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand footer-col">
+          <a href="index.html" class="logo">
+            <div class="logo-mark">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 2C8 2 5 6 5 10c0 5.5 7 12 7 12s7-6.5 7-12c0-4-3-8-7-8z"
+                />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+            </div>
+            <span class="logo-name">Mama Mboga <span>Digital</span></span>
+          </a>
+          <p>Empowering Kenya's informal economy, one estate at a time.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="pages/vendors.html">Browse Vendors</a></li>
+            <li>
+              <a href="pages/signup.html?role=vendor">List Your Business</a>
+            </li>
+            <li><a href="pages/login.html">Sign In</a></li>
+            <li><a href="#about">How It Works</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <div class="footer-contact-item">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.42 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6 6l.93-.93a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+              />
+            </svg>
+            0707259810
+          </div>
+          <div class="footer-contact-item">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            hello@mamambogadigital.co.ke
+          </div>
+          <div class="footer-contact-item">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            Nairobi, Kenya
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Mama Mboga Digital</span>
+        <span>Built for Kenya's informal economy</span>
+      </div>
+    </footer>
+
+    <!-- VENDOR DETAIL MODAL -->
+    <div class="modal-overlay" id="vendorModal">
+      <div class="modal-card">
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">
+          <svg viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <!-- HERO SLIDESHOW SCRIPT -->
+    <script>
+      (function() {
+        const slides = document.querySelectorAll('.hero-slide');
+        const dots   = document.querySelectorAll('.slide-dot');
+        const badge  = document.getElementById('heroCategoryBadge');
+        const badgeText = document.getElementById('heroCategoryText');
+
+        const categories = [
+          'Hardware & Tools',
+          'Fresh Produce Vendors',
+          'Electricians'
+        ];
+
+        let current = 0;
+        let timer   = null;
+
+        function goTo(index) {
+          slides[current].classList.remove('hero-slide--active');
+          dots[current].classList.remove('slide-dot--active');
+
+          current = index;
+
+          slides[current].classList.add('hero-slide--active');
+          dots[current].classList.add('slide-dot--active');
+
+          // Update badge with fade transition
+          badge.classList.add('transitioning');
+          setTimeout(() => {
+            badgeText.textContent = categories[current];
+            badge.classList.remove('transitioning');
+          }, 350);
+        }
+
+        function next() {
+          goTo((current + 1) % slides.length);
+        }
+
+        function startTimer() {
+          clearInterval(timer);
+          timer = setInterval(next, 5500);
+        }
+
+        // Dot click handlers
+        dots.forEach((dot, i) => {
+          dot.addEventListener('click', () => {
+            goTo(i);
+            startTimer();
+          });
+        });
+
+        // Start auto-play
+        startTimer();
+      })();
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="js/data.js"></script>
+    <script type="module" src="js/map.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

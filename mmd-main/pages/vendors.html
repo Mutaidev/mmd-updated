@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browse Vendors – Mama Mboga Digital</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-inner">
+        <a href="../index.html" class="logo">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8 2 5 6 5 10c0 5.5 7 12 7 12s7-6.5 7-12c0-4-3-8-7-8z"
+              />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+          </div>
+          <span class="logo-name">Mama Mboga <span>Digital</span></span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="../index.html#map-section">Map</a></li>
+          <li>
+            <a href="vendors.html" style="color: var(--accent)">Browse All</a>
+          </li>
+          <li><a href="../index.html#about">How It Works</a></li>
+        </ul>
+        <div class="nav-actions" id="navActions">
+          <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="signup.html" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="page-header-inner">
+        <div class="eyebrow">Directory</div>
+        <h1>All Vendors</h1>
+        <p>Every listed vendor across Nairobi's estates</p>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="page-content">
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="filterSearch"
+          class="form-input"
+          placeholder="Search by name, item, or estate…"
+          oninput="applyFilters()"
+        />
+        <select
+          id="filterType"
+          class="form-input form-select"
+          onchange="applyFilters()"
+        >
+          <option value="all">All Types</option>
+          <option value="mama_mboga">Vegetables</option>
+          <option value="kinyozi">Barbershop</option>
+          <option value="fundi">Fundi</option>
+          <option value="electrician">Electrician</option>
+          <option value="mkokoteni">Mobile Vendor</option>
+          <option value="hardware">Hardware</option>
+          <option value="chemist">Pharmacy</option>
+        </select>
+        <select
+          id="filterEstate"
+          class="form-input form-select"
+          onchange="applyFilters()"
+        >
+          <option value="all">All Estates</option>
+          <option>Westlands</option>
+          <option>Parklands</option>
+          <option>Kasarani</option>
+          <option>Kawangware</option>
+          <option>Ngara</option>
+          <option>South B</option>
+          <option>Eastleigh</option>
+          <option>Ruaraka</option>
+          <option>Dagoretti</option>
+        </select>
+        <label class="filter-open-label">
+          <input type="checkbox" id="filterOpen" onchange="applyFilters()" />
+          Open now
+        </label>
+        <span
+          id="resultCount"
+          style="margin-left: auto; font-size: 13px; color: var(--fg-3)"
+        ></span>
+      </div>
+
+      <!-- VENDOR GRID -->
+      <div class="vendor-cards" id="allVendorCards"></div>
+
+      <!-- EMPTY STATE -->
+      <div id="emptyState" class="empty-state" style="display: none">
+        <div class="empty-state-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </div>
+        <h3>No vendors found</h3>
+        <p>Try adjusting your search or filters.</p>
+      </div>
+    </div>
+
+    <!-- VENDOR MODAL -->
+    <div class="modal-overlay" id="vendorModal">
+      <div class="modal-card">
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">
+          <svg viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { Auth, VendorService } from "../js/data.js";
+      import {
+        getVendorIconSmall,
+        openVendorModal,
+        closeModal,
+      } from "../js/app.js";
+
+      // Expose closeModal to the inline onclick in the modal HTML
+      window.closeModal = closeModal;
+      window.openVendorModal = openVendorModal;
+
+      function renderCards(vendors) {
+        const container = document.getElementById("allVendorCards");
+        const empty = document.getElementById("emptyState");
+        const countEl = document.getElementById("resultCount");
+        countEl.textContent = `${vendors.length} vendor${vendors.length !== 1 ? "s" : ""}`;
+        if (vendors.length === 0) {
+          container.innerHTML = "";
+          empty.style.display = "block";
+          return;
+        }
+        empty.style.display = "none";
+        container.innerHTML = vendors
+          .map((v) => {
+            const starsHtml = Array.from(
+              { length: 5 },
+              (_, i) =>
+                `<svg class="star-icon" viewBox="0 0 24 24" style="width:13px;height:13px;fill:${i < Math.round(v.rating) ? "#f5a623" : "#e0e0e0"};"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            ).join("");
+            const iconSvg = `<svg viewBox="0 0 24 24" style="width:48px;height:48px;stroke:#1a7a3c;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round;">${getVendorIconSmall(v.type)}</svg>`;
+            return `
+        <div class="vendor-card" onclick="openVendorModal('${v.id}')">
+          <div class="card-img">${iconSvg}</div>
+          <div class="card-body">
+            <div class="card-header">
+              <div class="card-name">${v.name}</div>
+              <span class="card-status ${v.isOpen ? "open" : "closed"}">${v.isOpen ? "Open" : "Closed"}</span>
+            </div>
+            <div class="card-location">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${v.estate}
+            </div>
+            <div class="card-rating">
+              <div class="stars-bar">${starsHtml}</div>
+              <span class="rating-count">${v.rating} (${v.reviewCount})</span>
+            </div>
+            <div style="font-size:13px;color:var(--fg-3);margin-bottom:16px;line-height:1.5;">
+              ${v.description.substring(0, 80)}…
+            </div>
+            <div class="card-footer">
+              <span class="card-category">${v.category}</span>
+              <button class="btn btn-primary btn-sm">View details</button>
+            </div>
+          </div>
+        </div>`;
+          })
+          .join("");
+      }
+
+      // Cache for filters so we're not re-fetching on every keystroke
+      let _allVendors = [];
+
+      function applyFilters() {
+        const search = document
+          .getElementById("filterSearch")
+          .value.toLowerCase();
+        const type = document.getElementById("filterType").value;
+        const estate = document.getElementById("filterEstate").value;
+        const openOnly = document.getElementById("filterOpen").checked;
+
+        let vendors = _allVendors;
+        if (type !== "all") vendors = vendors.filter((v) => v.type === type);
+        if (estate !== "all")
+          vendors = vendors.filter((v) => v.estate === estate);
+        if (openOnly) vendors = vendors.filter((v) => v.isOpen);
+        if (search)
+          vendors = vendors.filter(
+            (v) =>
+              v.name.toLowerCase().includes(search) ||
+              v.estate.toLowerCase().includes(search) ||
+              v.category.toLowerCase().includes(search) ||
+              v.stock.some((s) => s.toLowerCase().includes(search)),
+          );
+        renderCards(vendors);
+      }
+
+      // Expose applyFilters to inline oninput/onchange in HTML
+      window.applyFilters = applyFilters;
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        _allVendors = await VendorService.getAll();
+        renderCards(_allVendors);
+
+        const user = await Auth.getUser();
+        if (user) {
+          document.getElementById("navActions").innerHTML = `
+        <span style="font-size:14px;color:var(--fg-3);">${user.user_metadata?.name || "Account"}</span>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logOut()">Sign out</button>`;
+        }
+      });
+
+      window.addEventListener("scroll", () => {
+        document
+          .getElementById("navbar")
+          .classList.toggle("scrolled", window.scrollY > 40);
+      });
+    </script>
+  </body>
+</html>
